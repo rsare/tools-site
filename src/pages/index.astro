@@ -1,11 +1,24 @@
 ---
-import Welcome from '../components/Welcome.astro';
 import Layout from '../layouts/Layout.astro';
-
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+import { tools } from '../data/tools.js';
 ---
+<Layout
+  title="Free Online Developer & Converter Tools"
+  description="Free browser-based tools to convert and format your data. No sign-up, no uploads."
+>
+  <div class="page-head">
+    <h1>Free tools for everyday data jobs</h1>
+    <p class="lede">Convert and format your data right in the browser. No sign-up, no uploads.</p>
+  </div>
 
-<Layout>
-	<Welcome />
+  <ul class="tool-list">
+    {tools.map((t) => (
+      <li>
+        <a href={`/${t.slug}`}>
+          <span class="tool-name">{t.name}</span>
+          <span class="tool-desc">{t.desc}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
 </Layout>
