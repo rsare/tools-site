@@ -1,0 +1,122 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Workbench from '../components/Workbench.astro';
+---
+<Layout
+  title="CSV to JSON Converter – Free Online Tool"
+  description="Convert CSV to JSON instantly in your browser. Detects commas, semicolons and tabs. Free and private."
+  currentSlug="csv-to-json"
+>
+  <div class="page-head">
+    <h1>CSV to JSON converter</h1>
+    <p class="lede">Paste CSV, get a JSON array. The first row becomes the keys. Nothing leaves your browser.</p>
+  </div>
+
+  <Workbench
+    inLabel="CSV"
+    outLabel="JSON"
+    downloadLabel="Download .json"
+    placeholder={'name,age,city\nAnn,30,Istanbul\nBob,25,Berlin'}
+  />
+
+  <section class="prose">
+    <h2>How to use</h2>
+    <ol>
+      <li>Paste your CSV into the left panel. The first row must contain column names.</li>
+      <li>The JSON array appears on the right as you type.</li>
+      <li>Copy it or download it as a .json file.</li>
+    </ol>
+
+    <h2>FAQ</h2>
+    <h3>Which separators are supported?</h3>
+    <p>Commas, semicolons and tabs. The tool picks the one that appears most in the first row.</p>
+    <h3>Are numbers converted to numbers?</h3>
+    <p>No. Every value is kept as text, exactly as it appears in the CSV, so nothing like a leading zero gets lost.</p>
+    <h3>Can values contain commas or line breaks?</h3>
+    <p>Yes, as long as they are wrapped in double quotes, which is the standard CSV format.</p>
+  </section>
+</Layout>
+
+<script>
+  import { setupWorkbench, plural } from '../scripts/workbench.js';
+
+  const DELIMITERS = { ',': 'comma', ';': 'semicolon', '\t': 'tab' };
+
+  function detectDelimiter(text) {
+    const firstLine = text.split(/\r?\n/, 1)[0];
+    let best = ',';
+    let bestCount = 0;
+    for (const d of Object.keys(DELIMITERS)) {
+      const count = firstLine.split(d).length - 1;
+      if (count > bestCount) {
+        best = d;
+        bestCount = count;
+      }
+    }
+    return best;
+  }
+
+  function parseCsv(text, delimiter) {
+    const rows = [];
+    let row = [];
+    let cell = '';
+    let inQuotes = false;
+
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      if (inQuotes) {
+        if (c === '"') {
+          if (text[i + 1] === '"') {
+            cell += '"';
+            i++;
+          } else {
+            inQuotes = false;
+          }
+        } else {
+          cell += c;
+        }
+      } else if (c === '"') {
+        inQuotes = true;
+      } else if (c === delimiter) {
+        row.push(cell);
+        cell = '';
+      } else if (c === '\n' || c === '\r') {
+        if (c === '\r' && text[i + 1] === '\n') i++;
+        row.push(cell);
+        rows.push(row);
+        row = [];
+        cell = '';
+      } else {
+        cell += c;
+      }
+    }
+    if (inQuotes) throw new Error('A quoted value is never closed. Check for a missing " character.');
+    if (cell !== '' || row.length > 0) {
+      row.push(cell);
+      rows.push(row);
+    }
+    return rows.filter((r) => !(r.length === 1 && r[0] === ''));
+  }
+
+  function convert(text) {
+    const delimiter = detectDelimiter(text);
+    const rows = parseCsv(text, delimiter);
+    if (rows.length < 2) throw new Error('Add a header row and at least one data row.');
+    const headers = rows[0].map((h, i) => h.trim() || `column_${i + 1}`);
+    const data = rows.slice(1).map((r) =>
+      Object.fromEntries(headers.map((h, i) => [h, r[i] ?? '']))
+    );
+    return {
+      result: JSON.stringify(data, null, 2),
+      info: `${plural(data.length, 'row')}, ${plural(headers.length, 'column')}, separated by ${DELIMITERS[delimiter]}`,
+    };
+  }
+
+  setupWorkbench({
+    convert,
+    example: 'name,age,city\nAnn,30,Istanbul\nBob,25,Berlin\n"Chen, Li",41,"New York"',
+    filename: 'data.json',
+    mime: 'application/json;charset=utf-8',
+    emptyMessage: 'Paste CSV on the left to convert it.',
+  });
+</script>

@@ -1,5 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import Workbench from '../components/Workbench.astro';
 ---
 <Layout
   title="JSON to CSV Converter – Free Online Tool"
@@ -11,36 +12,12 @@ import Layout from '../layouts/Layout.astro';
     <p class="lede">Paste JSON, get CSV. The conversion happens in your browser, so your data is never uploaded.</p>
   </div>
 
-  <div class="workbench">
-    <section class="pane">
-      <div class="pane-bar">
-        <span class="pane-title">JSON</span>
-        <div class="pane-actions">
-          <button class="btn" id="example" type="button">Example</button>
-          <button class="btn" id="clear" type="button">Clear</button>
-        </div>
-      </div>
-      <textarea
-        id="input"
-        spellcheck="false"
-        aria-label="JSON input"
-        placeholder='[{"name":"Ann","age":30},{"name":"Bob","age":25}]'
-      ></textarea>
-    </section>
-
-    <section class="pane">
-      <div class="pane-bar">
-        <span class="pane-title">CSV</span>
-        <div class="pane-actions">
-          <button class="btn" id="copy" type="button" disabled>Copy</button>
-          <button class="btn btn-primary" id="download" type="button" disabled>Download .csv</button>
-        </div>
-      </div>
-      <textarea id="output" readonly spellcheck="false" aria-label="CSV output"></textarea>
-    </section>
-
-    <div class="status" id="status" aria-live="polite">Paste a JSON array on the left to convert it.</div>
-  </div>
+  <Workbench
+    inLabel="JSON"
+    outLabel="CSV"
+    downloadLabel="Download .csv"
+    placeholder={'[{"name":"Ann","age":30},{"name":"Bob","age":25}]'}
+  />
 
   <section class="prose">
     <h2>How to use</h2>
@@ -61,14 +38,8 @@ import Layout from '../layouts/Layout.astro';
 </Layout>
 
 <script>
-  const $ = (id) => document.getElementById(id);
-  const input = $('input');
-  const output = $('output');
-  const status = $('status');
-  const copyBtn = $('copy');
-  const downloadBtn = $('download');
+  import { setupWorkbench, plural } from '../scripts/workbench.js';
 
-  const EMPTY_MESSAGE = 'Paste a JSON array on the left to convert it.';
   const EXAMPLE = JSON.stringify(
     [
       { name: 'Ann', age: 30, city: 'Istanbul' },
@@ -85,81 +56,37 @@ import Layout from '../layouts/Layout.astro';
     return /[",\n\r]/.test(str) ? `"${str.replace(/"/g, '""')}"` : str;
   }
 
-  function toCsv(rows) {
+  function convert(text) {
+    let data;
+    try {
+      data = JSON.parse(text);
+    } catch (e) {
+      throw new Error(`Invalid JSON: ${e.message}`);
+    }
+    if (data === null || typeof data !== 'object') {
+      throw new Error('The input must be a JSON object or an array of objects.');
+    }
+    const rows = Array.isArray(data) ? data : [data];
+    if (rows.length === 0) throw new Error('The array is empty.');
+    if (rows.some((r) => r === null || typeof r !== 'object' || Array.isArray(r))) {
+      throw new Error('Every item in the array must be an object.');
+    }
     const headers = [...new Set(rows.flatMap((r) => Object.keys(r)))];
     const lines = [headers.map(escapeCell).join(',')];
     for (const row of rows) {
       lines.push(headers.map((h) => escapeCell(row[h])).join(','));
     }
-    return { csv: lines.join('\n'), columns: headers.length };
+    return {
+      result: lines.join('\n'),
+      info: `${plural(rows.length, 'row')}, ${plural(headers.length, 'column')}`,
+    };
   }
 
-  function setStatus(text, isError = false) {
-    status.textContent = text;
-    status.classList.toggle('is-error', isError);
-  }
-
-  function setOutput(text) {
-    output.value = text;
-    copyBtn.disabled = downloadBtn.disabled = !text;
-  }
-
-  function convert() {
-    const text = input.value.trim();
-    if (!text) {
-      setOutput('');
-      setStatus(EMPTY_MESSAGE);
-      return;
-    }
-    try {
-      const data = JSON.parse(text);
-      if (data === null || typeof data !== 'object') {
-        throw new Error('The input must be a JSON object or an array of objects.');
-      }
-      const rows = Array.isArray(data) ? data : [data];
-      if (rows.length === 0) throw new Error('The array is empty.');
-      if (rows.some((r) => r === null || typeof r !== 'object' || Array.isArray(r))) {
-        throw new Error('Every item in the array must be an object.');
-      }
-      const { csv, columns } = toCsv(rows);
-      setOutput(csv);
-      setStatus(`${rows.length} ${rows.length === 1 ? 'row' : 'rows'}, ${columns} ${columns === 1 ? 'column' : 'columns'}`);
-    } catch (e) {
-      setOutput('');
-      setStatus(`Invalid JSON: ${e.message}`, true);
-    }
-  }
-
-  input.addEventListener('input', convert);
-
-  $('example').addEventListener('click', () => {
-    input.value = EXAMPLE;
-    convert();
-  });
-
-  $('clear').addEventListener('click', () => {
-    input.value = '';
-    convert();
-    input.focus();
-  });
-
-  copyBtn.addEventListener('click', async () => {
-    try {
-      await navigator.clipboard.writeText(output.value);
-      copyBtn.textContent = 'Copied';
-    } catch {
-      copyBtn.textContent = 'Copy failed';
-    }
-    setTimeout(() => (copyBtn.textContent = 'Copy'), 1500);
-  });
-
-  downloadBtn.addEventListener('click', () => {
-    if (!output.value) return;
-    const blob = new Blob([output.value], { type: 'text/csv;charset=utf-8' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = 'data.csv';
-    a.click();
-    URL.revokeObjectURL(a.href);
+  setupWorkbench({
+    convert,
+    example: EXAMPLE,
+    filename: 'data.csv',
+    mime: 'text/csv;charset=utf-8',
+    emptyMessage: 'Paste a JSON array on the left to convert it.',
   });
 </script>

@@ -1,0 +1,92 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Workbench from '../components/Workbench.astro';
+---
+<Layout
+  title="Base64 Encode and Decode – Free Online Tool"
+  description="Encode text to Base64 or decode Base64 back to text. Supports UTF-8, runs in your browser, free."
+  currentSlug="base64"
+>
+  <div class="page-head">
+    <h1>Base64 encoder and decoder</h1>
+    <p class="lede">Turn text into Base64 or decode it back. Supports Unicode, and nothing leaves your browser.</p>
+  </div>
+
+  <Workbench
+    inLabel="Input"
+    outLabel="Output"
+    downloadLabel="Download .txt"
+    placeholder="Type or paste text here"
+  >
+    <Fragment slot="options">
+      <label for="mode">Mode</label>
+      <select id="mode" class="select">
+        <option value="encode">Encode</option>
+        <option value="decode">Decode</option>
+      </select>
+    </Fragment>
+  </Workbench>
+
+  <section class="prose">
+    <h2>How to use</h2>
+    <ol>
+      <li>Choose Encode to turn text into Base64, or Decode to turn Base64 back into text.</li>
+      <li>Paste your input in the left panel.</li>
+      <li>Copy the result or download it as a text file.</li>
+    </ol>
+
+    <h2>FAQ</h2>
+    <h3>What is Base64 used for?</h3>
+    <p>It represents binary data as plain text, which is handy for embedding data in JSON, URLs, emails and config files. It is an encoding, not encryption, so it does not protect anything.</p>
+    <h3>Does it handle non-English characters?</h3>
+    <p>Yes. Text is converted with UTF-8, so characters like ş, ğ, ü and emoji round-trip correctly.</p>
+    <h3>Does it accept URL-safe Base64?</h3>
+    <p>When decoding, yes. Dashes and underscores are treated as the URL-safe forms of plus and slash.</p>
+  </section>
+</Layout>
+
+<script>
+  import { setupWorkbench } from '../scripts/workbench.js';
+
+  const modeSelect = document.getElementById('mode');
+
+  function encode(text) {
+    const bytes = new TextEncoder().encode(text);
+    let binary = '';
+    bytes.forEach((b) => (binary += String.fromCharCode(b)));
+    return btoa(binary);
+  }
+
+  function decode(text) {
+    const clean = text.replace(/\s/g, '').replace(/-/g, '+').replace(/_/g, '/');
+    let binary;
+    try {
+      binary = atob(clean);
+    } catch {
+      throw new Error('This is not valid Base64 text.');
+    }
+    const bytes = Uint8Array.from(binary, (c) => c.charCodeAt(0));
+    try {
+      return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+    } catch {
+      throw new Error('The decoded data is not valid UTF-8 text.');
+    }
+  }
+
+  function convert(text) {
+    const isEncode = modeSelect.value === 'encode';
+    const result = isEncode ? encode(text) : decode(text);
+    return {
+      result,
+      info: `${isEncode ? 'Encoded' : 'Decoded'}: ${result.length.toLocaleString('en-US')} characters`,
+    };
+  }
+
+  setupWorkbench({
+    convert,
+    example: () => (modeSelect.value === 'encode' ? 'Merhaba dünya! Hello, world!' : 'TWVyaGFiYSBkw7xueWEhIEhlbGxvLCB3b3JsZCE='),
+    filename: 'output.txt',
+    emptyMessage: 'Paste text on the left to convert it.',
+    watch: ['mode'],
+  });
+</script>

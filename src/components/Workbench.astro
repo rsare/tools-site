@@ -1,0 +1,31 @@
+---
+const { inLabel, outLabel, placeholder = '', downloadLabel = 'Download' } = Astro.props;
+---
+<div class="workbench">
+  <section class="pane">
+    <div class="pane-bar">
+      <span class="pane-title">{inLabel}</span>
+      <div class="pane-actions">
+        <button class="btn" id="example" type="button">Example</button>
+        <button class="btn" id="clear" type="button">Clear</button>
+      </div>
+    </div>
+    <textarea id="input" spellcheck="false" aria-label={inLabel} placeholder={placeholder}></textarea>
+  </section>
+
+  <section class="pane">
+    <div class="pane-bar">
+      <span class="pane-title">{outLabel}</span>
+      <div class="pane-actions">
+        <button class="btn" id="copy" type="button" disabled>Copy</button>
+        <button class="btn btn-primary" id="download" type="button" disabled>{downloadLabel}</button>
+      </div>
+    </div>
+    <textarea id="output" readonly spellcheck="false" aria-label={outLabel}></textarea>
+  </section>
+
+  <div class="status-row">
+    <span class="status-text" id="status" aria-live="polite"></span>
+    <div class="status-options"><slot name="options" /></div>
+  </div>
+</div>

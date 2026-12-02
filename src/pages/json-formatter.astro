@@ -1,0 +1,74 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Workbench from '../components/Workbench.astro';
+---
+<Layout
+  title="JSON Formatter & Validator – Free Online Tool"
+  description="Format, validate and minify JSON online. Free, instant and private: your data stays in your browser."
+  currentSlug="json-formatter"
+>
+  <div class="page-head">
+    <h1>JSON formatter and validator</h1>
+    <p class="lede">Paste JSON to check it and make it readable, or minify it to save space. Everything runs in your browser.</p>
+  </div>
+
+  <Workbench
+    inLabel="Input"
+    outLabel="Formatted"
+    downloadLabel="Download .json"
+    placeholder={'{"name":"Ann","tags":["dev","writer"],"active":true}'}
+  >
+    <Fragment slot="options">
+      <label for="indent">Indent</label>
+      <select id="indent" class="select">
+        <option value="2">2 spaces</option>
+        <option value="4">4 spaces</option>
+        <option value="tab">Tab</option>
+        <option value="min">Minified</option>
+      </select>
+    </Fragment>
+  </Workbench>
+
+  <section class="prose">
+    <h2>How to use</h2>
+    <ol>
+      <li>Paste your JSON into the left panel.</li>
+      <li>Pick an indent style, or choose Minified to remove all extra whitespace.</li>
+      <li>If the JSON is invalid, the message below the panels tells you what went wrong.</li>
+    </ol>
+
+    <h2>FAQ</h2>
+    <h3>Does this validate my JSON?</h3>
+    <p>Yes. If the JSON has a syntax error, such as a missing comma or an unquoted key, you get an error message instead of output.</p>
+    <h3>Is my data sent to a server?</h3>
+    <p>No. Formatting happens locally in your browser.</p>
+    <h3>Why did my large numbers change?</h3>
+    <p>Browsers read JSON numbers as floating-point values, so integers above 9,007,199,254,740,991 can lose precision. Keep such values as strings.</p>
+  </section>
+</Layout>
+
+<script>
+  import { setupWorkbench } from '../scripts/workbench.js';
+
+  function convert(text) {
+    let data;
+    try {
+      data = JSON.parse(text);
+    } catch (e) {
+      throw new Error(`Invalid JSON: ${e.message}`);
+    }
+    const choice = document.getElementById('indent').value;
+    const space = choice === 'min' ? 0 : choice === 'tab' ? '\t' : Number(choice);
+    const result = JSON.stringify(data, null, space);
+    return { result, info: `Valid JSON, ${result.length.toLocaleString('en-US')} characters` };
+  }
+
+  setupWorkbench({
+    convert,
+    example: '{"name":"Ann","age":30,"tags":["dev","writer"],"address":{"city":"Istanbul","zip":null},"active":true}',
+    filename: 'formatted.json',
+    mime: 'application/json;charset=utf-8',
+    emptyMessage: 'Paste JSON on the left to format and validate it.',
+    watch: ['indent'],
+  });
+</script>
