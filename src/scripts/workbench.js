@@ -15,9 +15,10 @@ export function setupWorkbench({
   const copyBtn = $('copy');
   const downloadBtn = $('download');
 
-  function setStatus(text, isError = false) {
+    function setStatus(text, state = 'idle') {
     status.textContent = text;
-    status.classList.toggle('is-error', isError);
+    status.dataset.state = state;
+    status.classList.toggle('is-error', state === 'error');
   }
 
   function setOutput(text) {
@@ -34,10 +35,10 @@ export function setupWorkbench({
     try {
       const { result, info } = convert(input.value);
       setOutput(result);
-      setStatus(info);
+      setStatus(info, 'ok');
     } catch (e) {
       setOutput('');
-      setStatus(e.message, true);
+      setStatus(e.message, 'error');
     }
   }
 

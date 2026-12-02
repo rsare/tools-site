@@ -1,0 +1,70 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { site } from '../data/site.js';
+---
+<Layout
+  title={`Terms of Use – ${site.name}`}
+  description={`The terms that apply when you use ${site.name}.`}
+>
+  <div class="page-head">
+    <h1>Terms of use</h1>
+    <p class="lede">Last updated: {site.updated}</p>
+  </div>
+
+  <section class="prose">
+    <p>
+      By using {site.name} at {site.domain}, you agree to these terms. If you do not agree, please do not
+      use the site.
+    </p>
+
+    <h2>Use of the tools</h2>
+    <p>
+      The tools are free to use for personal and commercial purposes. You agree not to misuse the site,
+      for example by trying to disrupt it, overload it with automated requests, scrape it at scale, or use
+      it for anything unlawful.
+    </p>
+
+    <h2>No warranty</h2>
+    <p>
+      The tools are provided "as is" and "as available", without warranties of any kind. We try to make
+      them accurate and reliable, but we cannot guarantee that results are error-free or that the site will
+      always be available. Please check important results yourself before relying on them.
+    </p>
+
+    <h2>Your data</h2>
+    <p>
+      You are responsible for the data you process with the tools. Do not use them for content you have no
+      right to use. See our <a href="/privacy">privacy policy</a> for how data is handled.
+    </p>
+
+    <h2>Limitation of liability</h2>
+    <p>
+      To the extent permitted by law, {site.name} and its owner are not liable for any loss or damage
+      arising from your use of, or inability to use, the site or its tools, including loss of data.
+    </p>
+
+    <h2>Intellectual property</h2>
+    <p>
+      The site's design, text and code are owned by {site.name} unless stated otherwise. The output you
+      generate with the tools belongs to you.
+    </p>
+
+    <h2>Advertising and links</h2>
+    <p>
+      The site shows third-party ads and may link to other sites. We do not endorse or control third-party
+      content and are not responsible for it.
+    </p>
+
+    <h2>Changes</h2>
+    <p>
+      We may change the tools or these terms at any time. Continued use of the site after a change means
+      you accept the updated terms.
+    </p>
+
+    <h2>Governing law</h2>
+    <p>These terms are governed by the laws of {site.country}.</p>
+
+    <h2>Contact</h2>
+    <p>Questions about these terms: <a href={`mailto:${site.email}`}>{site.email}</a>.</p>
+  </section>
+</Layout>

@@ -1,0 +1,88 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { site } from '../data/site.js';
+---
+<Layout
+  title={`Privacy Policy – ${site.name}`}
+  description={`How ${site.name} handles data, cookies and advertising.`}
+>
+  <div class="page-head">
+    <h1>Privacy policy</h1>
+    <p class="lede">Last updated: {site.updated}</p>
+  </div>
+
+  <section class="prose">
+    <p>
+      This policy explains what happens to your information when you use {site.name} at {site.domain}.
+      The short version: the tools run in your browser, and we do not collect the data you put into them.
+    </p>
+
+    <h2>Data you enter into the tools</h2>
+    <p>
+      Our tools process text and files locally in your browser. What you paste or type is not uploaded to
+      our servers, not stored, and not shared. When you close or refresh the page, it is gone.
+    </p>
+
+    <h2>Information collected automatically</h2>
+    <p>
+      Like most websites, our hosting provider may record technical data in server logs, such as your IP
+      address, browser type, pages requested and the time of the request. We use this only to keep the
+      site running securely and to understand overall traffic.
+    </p>
+
+    <h2>Cookies and advertising</h2>
+    <p>
+      We show ads served by third parties, including Google AdSense. These partners may use cookies or
+      similar technologies to show ads based on your visits to this and other websites.
+    </p>
+    <ul>
+      <li>
+        Google's use of advertising cookies lets it and its partners serve ads based on your visit to our
+        site and other sites on the internet.
+      </li>
+      <li>
+        You can opt out of personalized advertising in
+        <a href="https://adssettings.google.com" rel="noopener">Google Ads Settings</a>, and learn more at
+        <a href="https://policies.google.com/technologies/ads" rel="noopener">how Google uses data from advertising</a>.
+      </li>
+      <li>
+        You can also block or delete cookies in your browser settings. Some site features may not work
+        as expected if you do.
+      </li>
+    </ul>
+
+    <h2>Analytics</h2>
+    <p>
+      We may use privacy-friendly analytics to count visits and see which tools are used. If we do, it
+      measures aggregate usage and does not read the content you enter into the tools.
+    </p>
+
+    <h2>Third-party links</h2>
+    <p>
+      The site may link to other websites. We are not responsible for their content or privacy practices,
+      so please read their policies.
+    </p>
+
+    <h2>Children</h2>
+    <p>
+      The site is not directed to children under 13, and we do not knowingly collect personal information
+      from them.
+    </p>
+
+    <h2>Your rights</h2>
+    <p>
+      Depending on where you live (for example under the GDPR in the EU and UK, or Türkiye's KVKK), you may
+      have rights to access, correct or delete personal data we hold about you, and to object to its
+      processing. Because we hold very little personal data, requests are usually simple. Write to us at the
+      address below.
+    </p>
+
+    <h2>Changes to this policy</h2>
+    <p>
+      We may update this policy from time to time. The date at the top shows when it last changed.
+    </p>
+
+    <h2>Contact</h2>
+    <p>Questions about privacy: <a href={`mailto:${site.email}`}>{site.email}</a>.</p>
+  </section>
+</Layout>

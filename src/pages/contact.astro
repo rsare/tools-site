@@ -1,0 +1,30 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { site } from '../data/site.js';
+---
+<Layout
+  title={`Contact – ${site.name}`}
+  description={`How to reach ${site.name} about bugs, privacy requests or business enquiries.`}
+>
+  <div class="page-head">
+    <h1>Contact</h1>
+    <p class="lede">The best way to reach us is by email.</p>
+  </div>
+
+  <section class="prose">
+    <p><a href={`mailto:${site.email}`}>{site.email}</a></p>
+
+    <h2>What to write about</h2>
+    <ul>
+      <li>A bug or wrong result in one of the tools. Include the tool name and what you pasted, if you can.</li>
+      <li>A privacy or data request.</li>
+      <li>Business or partnership enquiries.</li>
+    </ul>
+
+    <h2>Replies</h2>
+    <p>
+      We read every message, but we are a very small team and cannot promise a reply to each one. Bug
+      reports and privacy requests are handled first.
+    </p>
+  </section>
+</Layout>
